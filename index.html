@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Die Shoe Bore Check</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+<style>
+/* Same look as the Face Program Generator and Bolt Slots Generator:
+   readings on the left, results on the right. Stacks on a phone. */
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --field: #0d1117;
+  --border: #30363d;
+  --fg: #e6edf3;
+  --muted: #8b949e;
+  --accent: #00e5ff;
+  --accent-ink: #00262d;
+  --accent-soft: rgba(0, 229, 255, 0.14);
+  --stock: #1c2733;
+  --stock-edge: #3d5266;
+  --ok: #3fb950;
+  --ok-bg: rgba(63, 185, 80, 0.12);
+  --warn: #d29922;
+  --warn-bg: rgba(210, 153, 34, 0.12);
+  --err: #f85149;
+  --err-bg: rgba(248, 81, 73, 0.12);
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'Fira Code', 'Roboto Mono', ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f5f8; --panel: #ffffff; --field: #f6f8fa; --border: #d0d7de;
+    --fg: #1f2328; --muted: #59636e; --accent: #00819a; --accent-ink: #ffffff;
+    --accent-soft: rgba(0, 129, 154, 0.12); --stock: #e4ebf2; --stock-edge: #9fb2c5;
+    --ok: #1a7f37; --ok-bg: rgba(26, 127, 55, 0.1); --warn: #9a6700; --warn-bg: rgba(154, 103, 0, 0.1);
+    --err: #cf222e; --err-bg: rgba(207, 34, 46, 0.08);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f5f8; --panel: #ffffff; --field: #f6f8fa; --border: #d0d7de;
+  --fg: #1f2328; --muted: #59636e; --accent: #00819a; --accent-ink: #ffffff;
+  --accent-soft: rgba(0, 129, 154, 0.12); --stock: #e4ebf2; --stock-edge: #9fb2c5;
+  --ok: #1a7f37; --ok-bg: rgba(26, 127, 55, 0.1); --warn: #9a6700; --warn-bg: rgba(154, 103, 0, 0.1);
+  --err: #cf222e; --err-bg: rgba(207, 34, 46, 0.08);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.app {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+}
+h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.ver { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.head-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.head-right button { padding: 5px 12px; }
+
+/* Feedback dialog: same choices as the other shop apps. */
+dialog#fbDialog {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--fg);
+  padding: 18px;
+  width: min(420px, calc(100vw - 32px));
+}
+dialog#fbDialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+.fb-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fb-head h3 { margin: 0; font-size: 1.05rem; }
+.fb-x { background: none; border: 0; padding: 0 4px; font-size: 1.5rem; line-height: 1; color: var(--muted); }
+.fb-x:hover { color: var(--fg); }
+.fb-intro { font-size: 0.8125rem; color: var(--muted); margin: 12px 0 16px; }
+.fb-actions { display: flex; flex-direction: column; gap: 10px; }
+.fb-actions .btn, .fb-actions button, .fb-gh .btn { justify-content: center; width: 100%; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.fb-gh { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center; }
+.fb-gh p { font-size: 0.75rem; color: var(--muted); margin: 0 0 8px; }
+
+.grid { display: grid; gap: 18px; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 1000px) { .grid { grid-template-columns: minmax(380px, 470px) minmax(0, 1fr); } }
+.grid > * { min-width: 0; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.panel h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.head-links { display: flex; gap: 14px; }
+
+fieldset { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; min-width: 0; }
+legend {
+  grid-column: 1 / -1;
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+fieldset + fieldset { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field.full, .full { grid-column: 1 / -1; }
+.field label, .field .label { font-size: 0.8125rem; font-weight: 500; }
+.unit { color: var(--muted); font-weight: 400; }
+.hint { color: var(--muted); font-size: 0.75rem; margin: 0; }
+.hint strong { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+input[type="number"], input[type="text"] {
+  width: 100%;
+  background: var(--field);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input:focus-visible, button:focus-visible, a:focus-visible, .seg input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; text-align: center; padding: 8px 6px; font-weight: 600; font-size: 0.875rem; color: var(--muted); }
+.seg label + label span { border-left: 1px solid var(--border); }
+.seg input:checked + span { background: var(--accent-soft); color: var(--accent); }
+.seg .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 6px; vertical-align: 1px; background: var(--border); }
+.seg .dot.full { background: var(--ok); }
+.seg .dot.part { background: var(--warn); }
+
+button, .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  padding: 8px 12px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+button:hover, .btn:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button svg, .btn svg { width: 15px; height: 15px; flex: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--muted); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+.link-btn:hover { color: var(--fg); }
+
+/* One shoe's four bores */
+.shoe { grid-column: 1 / -1; border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.shoe-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.shoe-head h3 { margin: 0; font-size: 0.9375rem; font-weight: 600; }
+.shoe-head .tag { font-size: 0.75rem; color: var(--muted); }
+.shoe-body { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 12px; align-items: center; }
+.mini { width: 100%; height: auto; display: block; }
+.mini .plate { fill: var(--stock); stroke: var(--stock-edge); stroke-width: 1.5; }
+.mini .bore { fill: var(--field); stroke: var(--accent); stroke-width: 1.5; }
+.mini .num { fill: var(--accent); font: 700 11px var(--font-body); text-anchor: middle; dominant-baseline: central; }
+.mini .side { fill: var(--muted); font: 600 8.5px var(--font-body); letter-spacing: 0.08em; text-anchor: middle; }
+.rows { display: grid; grid-template-columns: 22px minmax(64px, auto) minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; align-items: center; }
+.rows .h { font-size: 0.6875rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.rows .bn { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 0.75rem; }
+.rows .corner { font-size: 0.8125rem; color: var(--muted); white-space: nowrap; }
+.rows input { padding: 7px 8px; }
+.shoe .msg { margin: 0; }
+
+.msgs { display: flex; flex-direction: column; gap: 8px; }
+.msg { border-radius: 7px; padding: 9px 12px; font-size: 0.8125rem; display: flex; gap: 8px; align-items: flex-start; }
+.msg svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+.msg.err { background: var(--err-bg); color: var(--err); border: 1px solid color-mix(in srgb, var(--err) 40%, transparent); }
+.msg.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
+.msg.note { background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.msg span { color: var(--fg); }
+
+/* Results */
+.verdict { border-radius: 10px; padding: 16px 18px; border: 1px solid var(--border); display: flex; align-items: center; gap: 14px; }
+.verdict .big { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.01em; }
+.verdict .sub { color: var(--muted); font-size: 0.8125rem; margin-top: 2px; }
+.verdict svg { width: 34px; height: 34px; flex: none; }
+.verdict.pass { background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.verdict.pass .big, .verdict.pass svg { color: var(--ok); }
+.verdict.fail { background: var(--err-bg); border-color: color-mix(in srgb, var(--err) 45%, transparent); }
+.verdict.fail .big, .verdict.fail svg { color: var(--err); }
+.verdict.idle svg { color: var(--muted); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.stat { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.stat .k { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+.stat .v { font-size: 1.125rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.stat .s { font-size: 0.75rem; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat.bad .v { color: var(--err); }
+.stat.good .v { color: var(--ok); }
+
+.setup-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.card-head h3 { margin: 0; font-size: 1rem; }
+.badge { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+.badge.pass { color: var(--ok); background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.badge.fail { color: var(--err); background: var(--err-bg); border-color: color-mix(in srgb, var(--err) 45%, transparent); }
+.waiting { color: var(--muted); font-size: 0.8125rem; margin: 0; }
+
+.overlay { margin: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--field); overflow: hidden; }
+.overlay svg { display: block; width: 100%; height: auto; max-height: 340px; }
+.overlay figcaption { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--muted); }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--muted); }
+.key i.dot { width: 8px; height: 8px; border: 0; background: var(--ok); }
+.key i.dot.f { background: var(--err); }
+svg .plate { fill: var(--stock); stroke: var(--stock-edge); stroke-dasharray: 5 4; }
+svg .zone { fill: var(--panel); stroke: var(--muted); stroke-width: 1.3; }
+svg .zone.ok { stroke: var(--ok); }
+svg .zone.bad { stroke: var(--err); fill: var(--err-bg); }
+svg .cross { stroke: var(--border); stroke-width: 1; }
+svg .hit { stroke: var(--panel); stroke-width: 1.5; }
+svg .hit.ok { fill: var(--ok); }
+svg .hit.bad { fill: var(--err); }
+svg .vec { stroke-width: 1.6; }
+svg .vec.ok { stroke: var(--ok); }
+svg .vec.bad { stroke: var(--err); }
+svg .lbl { fill: var(--fg); font-family: var(--font-body); font-weight: 700; }
+svg .lbl.m { fill: var(--muted); font-weight: 600; }
+svg .lbl.a { fill: var(--accent); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+table.res { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.8125rem; }
+table.res th, table.res td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
+table.res th { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; background: var(--field); }
+table.res tr:last-child td { border-bottom: 0; }
+table.res th:first-child, table.res td:first-child { text-align: left; }
+table.res td.key-col { font-weight: 700; }
+table.res td .sub { display: block; color: var(--muted); font-size: 0.6875rem; font-weight: 500; }
+table.res td.st { font-weight: 700; font-size: 0.75rem; letter-spacing: 0.05em; }
+table.res td.st.ok { color: var(--ok); }
+table.res td.st.bad { color: var(--err); }
+table.res th.key-col { color: var(--fg); }
+
+.explain { border-top: 1px solid var(--border); padding-top: 12px; }
+.explain p { margin: 0 0 6px; }
+.toast { font-size: 0.75rem; color: var(--ok); font-weight: 600; min-height: 1em; }
+
+@media (max-width: 520px) {
+  .panel { padding: 14px; }
+  h1 { font-size: 1.25rem; }
+  .shoe-body { grid-template-columns: 1fr; }
+  .mini { max-width: 150px; margin: 0 auto; }
+  .rows { grid-template-columns: 22px minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .rows .corner { white-space: normal; font-size: 0.75rem; line-height: 1.2; }
+  table.res th, table.res td { padding: 6px 7px; }
+}
+/* Touch screens: 16px boxes so iPads and phones don't zoom in on every tap. */
+@media (pointer: coarse) {
+  input[type="number"], input[type="text"] { font-size: 16px; }
+  .rows input { padding: 9px 8px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Die Shoe <span>Bore Check</span></h1>
+    <div class="head-right">
+      <button type="button" id="fbBtn" title="Send Feedback">Feedback</button>
+      <div class="ver">v1.0.0 | Upper and lower shoe bores</div>
+    </div>
+  </header>
+
+  <dialog id="fbDialog" aria-labelledby="fb-h">
+    <div class="fb-head">
+      <h3 id="fb-h">Send Feedback / Bug Report</h3>
+      <button type="button" class="fb-x" id="fbClose" aria-label="Close">&times;</button>
+    </div>
+    <p class="fb-intro">Select your preferred way to report issues or suggest improvements for the application:</p>
+    <div class="fb-actions">
+      <a class="btn primary" id="fbMail" href="mailto:jrsimot@gmail.com?subject=Die%20Shoe%20Bore%20Check%20Feedback&amp;body=Description%20of%20Feedback%2FIssue%3A%0A%0A%0A%0A">Open Desktop Mail Client</a>
+      <a class="btn" id="fbGmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=jrsimot@gmail.com&amp;su=Die%20Shoe%20Bore%20Check%20Feedback&amp;body=Description%20of%20Feedback%2FIssue%3A%0A%0A%0A%0A" target="_blank" rel="noopener noreferrer">Send with Gmail (Web)</a>
+      <button type="button" id="fbCopy">Copy Email to Clipboard</button>
+    </div>
+    <div class="fb-gh">
+      <p>For developers with a GitHub account:</p>
+      <a class="btn" id="fbIssue" href="https://github.com/jdotsimot/die-shoe-bore-check/issues" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        Submit GitHub Issue
+      </a>
+    </div>
+  </dialog>
+
+  <main class="grid">
+    <section class="panel" aria-labelledby="in-h">
+      <div class="panel-head">
+        <h2 id="in-h">Bore Readings</h2>
+        <div class="head-links">
+          <button type="button" class="link-btn" id="example">Load example</button>
+          <button type="button" class="link-btn" id="clear">Clear all</button>
+        </div>
+      </div>
+      <form id="form" novalidate autocomplete="off">
+        <fieldset>
+          <legend>Tolerance</legend>
+          <div class="field">
+            <label for="tol">Tolerance <span class="unit">in</span></label>
+            <input type="number" id="tol" step="any" inputmode="decimal">
+            <p class="hint" id="tolHint"></p>
+          </div>
+          <div class="field">
+            <span class="label" id="zone-l">Checked against</span>
+            <div class="seg" role="radiogroup" aria-labelledby="zone-l">
+              <label><input type="radio" name="zone" value="diametral" checked><span>&#8960; True pos.</span></label>
+              <label><input type="radio" name="zone" value="radial"><span>Offset</span></label>
+            </div>
+          </div>
+          <p class="hint full" id="zoneHint"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Readings</legend>
+          <p class="hint full">Type X and Y as the control shows them, from <strong>X0 Y0 at the center of the shoe</strong>. Follow the sheet's order when you can. If a shoe was measured in another order or the other way round, the offset bore still lines them up.</p>
+          <div class="field full">
+            <div class="seg" role="radiogroup" aria-label="Setup">
+              <label><input type="radio" name="setup" value="top" checked><span>Top setup<i class="dot" id="dot-top"></i></span></label>
+              <label><input type="radio" name="setup" value="bottom"><span>Bottom setup<i class="dot" id="dot-bottom"></i></span></label>
+            </div>
+          </div>
+          <div class="full" id="shoes-top" data-setup="top" style="display:grid;gap:12px"></div>
+          <div class="full" id="shoes-bottom" data-setup="bottom" style="display:grid;gap:12px" hidden></div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="out-h">
+      <div class="panel-head">
+        <h2 id="out-h">Results</h2>
+        <div class="actions">
+          <span class="toast" id="toast" role="status"></span>
+          <button type="button" class="primary" id="copyBtn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy results
+          </button>
+        </div>
+      </div>
+      <div class="verdict idle" id="verdict" aria-live="polite"></div>
+      <div class="stats" id="stats"></div>
+      <div id="setupResults" style="display:flex;flex-direction:column;gap:14px"></div>
+      <div class="explain hint" id="explain"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// Die shoe bore check engine.
+//
+// Each shoe's four guide bores are read off the machine in two setups (top
+// and bottom), with X0 Y0 at the center of the shoe. The upper shoe goes into
+// the die flipped over, so its readings are a mirror image of the lower
+// shoe's. This file lines the upper readings up with the lower ones, works out
+// which upper bore mates with which lower bore (using the offset bore, so it
+// does not matter what order or way round the machinist measured), and
+// compares each pair against the true position tolerance.
+
+const DEFAULT_TOLERANCE = 0.003937; // 0.1 mm
+
+// How the tolerance is applied to a pair of mating bores.
+//  diametral: standard GD&T true position, the diameter of the zone the bore
+//             center sits in: 2 x the offset between the two bores.
+//  radial:    the straight-line offset between the two bore centers.
+const ZONES = ['diametral', 'radial'];
+const DEFAULT_ZONE = 'diametral';
+
+// Bore order the inspection sheet asks for in each setup. FL = front left,
+// BL = back left, BR = back right, FR = front right, as the shoe sits on the
+// table. Bore N is the same physical bore in all four lists.
+const SETS = ['lowerTop', 'upperTop', 'lowerBottom', 'upperBottom'];
+const SHEET_ORDER = {
+    lowerTop: ['FL', 'BL', 'BR', 'FR'],
+    upperTop: ['FR', 'BR', 'BL', 'FL'],
+    lowerBottom: ['FR', 'BR', 'BL', 'FL'],
+    upperBottom: ['FL', 'BL', 'BR', 'FR'],
+};
+const CORNER_NAMES = { FL: 'front left', BL: 'back left', BR: 'back right', FR: 'front right' };
+const SETUPS = [
+    { id: 'top', name: 'Top setup', lower: 'lowerTop', upper: 'upperTop' },
+    { id: 'bottom', name: 'Bottom setup', lower: 'lowerBottom', upper: 'upperBottom' },
+];
+
+// The eight ways a shoe can lie on the table relative to another one. Each maps
+// an upper reading into the lower shoe's frame. With the sheet followed, the
+// upper is flipped left to right (flipX).
+const ORIENTATIONS = [
+    { id: 'flipX', text: 'flipped left to right', map: (p) => ({ x: -p.x, y: p.y }) },
+    { id: 'same', text: 'the same way round as the lower', map: (p) => ({ x: p.x, y: p.y }) },
+    { id: 'flipY', text: 'flipped front to back', map: (p) => ({ x: p.x, y: -p.y }) },
+    { id: 'turn180', text: 'turned end for end', map: (p) => ({ x: -p.x, y: -p.y }) },
+    { id: 'swap', text: 'turned 90° and flipped', map: (p) => ({ x: p.y, y: p.x }) },
+    { id: 'turn90', text: 'turned 90°', map: (p) => ({ x: -p.y, y: p.x }) },
+    { id: 'turn270', text: 'turned 90° the other way', map: (p) => ({ x: p.y, y: -p.x }) },
+    { id: 'swapNeg', text: 'turned 90° and flipped the other way', map: (p) => ({ x: -p.y, y: -p.x }) },
+];
+const SHEET_ORIENTATION = 'flipX';
+
+// A match counts as sure when the next-best way of pairing the bores is off
+// by at least this much (and by 3x the best pairing's worst bore).
+const UNIQUE_MIN = 0.02;
+// Worse than this after the best fit, the readings do not describe the same
+// bore pattern: a typo, a missing minus sign or a different X0 Y0.
+const NO_FIT = 0.05;
+// Two bores in one setup closer than this are almost surely a repeated entry.
+const SAME_SPOT = 0.05;
+
+const PERMS = (() => {
+    const out = [];
+    const walk = (left, acc) => {
+        if (!left.length) { out.push(acc); return; }
+        left.forEach((v, i) => walk(left.filter((_, j) => j !== i), [...acc, v]));
+    };
+    walk([0, 1, 2, 3], []);
+    return out;
+})();
+const IDENTITY = '0,1,2,3';
+
+// Reads one typed value. Returns a number, null for a blank box, or NaN when
+// the text is not a number. Takes .0012, -.5, +1.25, 1,25 is refused.
+const parseReading = (raw) => {
+    if (raw === null || raw === undefined) return null;
+    const s = String(raw).trim().replace(/^−/, '-');
+    if (s === '') return null;
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    return Number(s);
+};
+
+// Shop style: 4 places, no leading zero (.0012, -.0012, 10.0012).
+const fmtIn = (value, places = 4) => {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '';
+    let s = n.toFixed(places);
+    if (/^-0\.0*$/.test(s)) s = s.slice(1);
+    return s.replace(/^(-?)0\./, '$1.');
+};
+const fmtSigned = (value, places = 4) => {
+    const s = fmtIn(value, places);
+    if (s.startsWith('-') || Number(s) === 0) return s;
+    return `+${s}`;
+};
+// Tolerance as typed, without trailing zeros (.003937, .002).
+const fmtTol = (value) => {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '';
+    return n.toFixed(6).replace(/0+$/, '').replace(/\.$/, '').replace(/^(-?)0\./, '$1.');
+};
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+// How the upper was measured compared with the way the sheet asks: the
+// orientation that, added to the sheet's left-to-right flip, gives the one found.
+const vsSheet = (found) => {
+    const sheet = ORIENTATIONS.find((o) => o.id === SHEET_ORIENTATION);
+    const probe = { x: 1, y: 2 };
+    const want = sheet.map(found.map(probe));
+    const rel = ORIENTATIONS.find((o) => {
+        const q = o.map(probe);
+        return q.x === want.x && q.y === want.y;
+    });
+    return rel.id === 'same' ? null : rel;
+};
+
+// Finds how the upper readings line up with the lower ones.
+// lower, upper: arrays of four {x, y} in the order typed.
+// Returns the chosen pairing (perm[i] = index of the upper reading that mates
+// with lower bore i), the orientation, and whether the pairing is certain.
+const matchSets = (lower, upper) => {
+    const byPerm = new Map();
+    for (const o of ORIENTATIONS) {
+        const mapped = upper.map(o.map);
+        for (const perm of PERMS) {
+            let sse = 0;
+            let worst = 0;
+            for (let i = 0; i < 4; i++) {
+                const d = dist(lower[i], mapped[perm[i]]);
+                sse += d * d;
+                if (d > worst) worst = d;
+            }
+            const key = perm.join(',');
+            const prev = byPerm.get(key);
+            if (!prev || sse < prev.sse) byPerm.set(key, { perm, orientation: o, sse, worst });
+        }
+    }
+    const ranked = [...byPerm.values()].sort((a, b) => a.sse - b.sse);
+    const best = ranked[0];
+    const rival = ranked[1];
+    const unique = rival.worst >= Math.max(UNIQUE_MIN, 3 * best.worst);
+
+    let chosen = best;
+    let usedTypedOrder = false;
+    if (!unique) {
+        // Symmetric pattern: no offset bore to go by, so trust the order typed.
+        chosen = byPerm.get(IDENTITY);
+        usedTypedOrder = true;
+    }
+    return {
+        vsSheet: vsSheet(chosen.orientation),
+        perm: chosen.perm,
+        orientation: chosen.orientation,
+        worstFit: chosen.worst,
+        unique,
+        usedTypedOrder,
+        reordered: chosen.perm.join(',') !== IDENTITY,
+        asSheet: chosen.perm.join(',') === IDENTITY && chosen.orientation.id === SHEET_ORIENTATION,
+        noFit: chosen.worst > NO_FIT,
+    };
+};
+
+// Finds the bore that breaks the rectangle (the one that makes the shoes go
+// together only one way). Returns its index or -1 when none stands out.
+const findOffsetBore = (pts) => {
+    const median = (arr) => {
+        const s = [...arr].sort((a, b) => a - b);
+        return (s[1] + s[2]) / 2;
+    };
+    const mx = median(pts.map((p) => Math.abs(p.x)));
+    const my = median(pts.map((p) => Math.abs(p.y)));
+    const dev = pts.map((p) => Math.hypot(Math.abs(p.x) - mx, Math.abs(p.y) - my));
+    const order = dev.map((d, i) => [d, i]).sort((a, b) => b[0] - a[0]);
+    if (order[0][0] >= UNIQUE_MIN && order[1][0] < order[0][0] / 3) return order[0][1];
+    return -1;
+};
+
+// Two readings in one setup that sit on top of each other.
+const findRepeats = (pts) => {
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+            if (dist(pts[i], pts[j]) < SAME_SPOT) out.push([i, j]);
+        }
+    }
+    return out;
+};
+
+// One bore pair checked against the tolerance.
+const checkPair = (lowerPt, upperMapped, tolerance, zone) => {
+    const dx = upperMapped.x - lowerPt.x;
+    const dy = upperMapped.y - lowerPt.y;
+    const offset = Math.hypot(dx, dy);
+    const truePosition = 2 * offset;
+    const measured = zone === 'radial' ? offset : truePosition;
+    return { dx, dy, offset, truePosition, measured, pass: measured <= tolerance + 1e-9 };
+};
+
+// Reads the typed boxes for one set: values is an array of 4 {x, y} strings.
+const readSet = (values) => {
+    const pts = [];
+    const bad = [];
+    let blanks = 0;
+    values.forEach((v, i) => {
+        const x = parseReading(v.x);
+        const y = parseReading(v.y);
+        if (Number.isNaN(x)) bad.push({ bore: i, axis: 'x' });
+        if (Number.isNaN(y)) bad.push({ bore: i, axis: 'y' });
+        if (x === null) blanks++;
+        if (y === null) blanks++;
+        pts.push({ x, y });
+    });
+    const complete = blanks === 0 && bad.length === 0;
+    return { pts, bad, blanks, complete };
+};
+
+// Compares one setup (top or bottom). lowerVals / upperVals: 4 {x, y} strings.
+const compareSetup = (lowerVals, upperVals, tolerance, zone) => {
+    const lower = readSet(lowerVals);
+    const upper = readSet(upperVals);
+    if (!lower.complete || !upper.complete) {
+        const empty = lower.blanks === 8 && upper.blanks === 8;
+        return { ready: false, empty, lower, upper };
+    }
+    const match = matchSets(lower.pts, upper.pts);
+    const mapped = upper.pts.map(match.orientation.map);
+    const bores = lower.pts.map((p, i) => {
+        const u = match.perm[i];
+        return { index: i, upperIndex: u, lower: p, upper: upper.pts[u], upperMapped: mapped[u],
+            ...checkPair(p, mapped[u], tolerance, zone) };
+    });
+    const offsetBore = findOffsetBore(lower.pts);
+    return {
+        ready: true,
+        match,
+        bores,
+        offsetBore,
+        repeatsLower: findRepeats(lower.pts),
+        repeatsUpper: findRepeats(upper.pts),
+        pass: bores.every((b) => b.pass),
+        failed: bores.filter((b) => !b.pass).length,
+        worst: bores.reduce((w, b) => (b.measured > w.measured ? b : w), bores[0]),
+    };
+};
+
+// Checks the whole job. readings: { lowerTop: [4 x {x, y}], ... }.
+const inspect = (readings, tolerance = DEFAULT_TOLERANCE, zone = DEFAULT_ZONE) => {
+    const tol = Number(tolerance);
+    const tolOk = Number.isFinite(tol) && tol > 0 && tol < 1;
+    const setups = SETUPS.map((s) => ({
+        ...s,
+        result: tolOk
+            ? compareSetup(readings[s.lower], readings[s.upper], tol, zone)
+            : { ready: false, empty: true },
+    }));
+    const done = setups.filter((s) => s.result.ready);
+    const checked = done.length * 4;
+    const failed = done.reduce((n, s) => n + s.result.failed, 0);
+    return { tolerance: tol, tolOk, zone, setups, checked, failed, pass: checked > 0 && failed === 0 };
+};
+
+// Plain-text summary for the inspection sheet or a message.
+const summaryText = (report, when = '') => {
+    const zoneText = report.zone === 'radial' ? 'offset between shoes' : 'true position (diameter)';
+    const lines = [`Die shoe bore check${when ? ` ${when}` : ''}`, `Tolerance ${fmtTol(report.tolerance)} ${zoneText}`];
+    for (const s of report.setups) {
+        if (!s.result.ready) continue;
+        const r = s.result;
+        lines.push('', `${s.name.toUpperCase()}: ${r.pass ? 'PASS' : `FAIL (${r.failed} of 4 out)`}`);
+        for (const b of r.bores) {
+            const corner = CORNER_NAMES[SHEET_ORDER[s.lower][b.index]];
+            lines.push(`Bore ${b.index + 1} (${corner} on lower): dX ${fmtSigned(b.dx)} dY ${fmtSigned(b.dy)}`
+                + ` offset ${fmtIn(b.offset)} TP ${fmtIn(b.truePosition)} ${b.pass ? 'PASS' : 'FAIL'}`);
+        }
+    }
+    return lines.join('\n');
+};
+
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const STORE = 'dieShoeBoreCheck.v1';
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ICON = {
+    err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+    note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+    pass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>',
+    fail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>',
+    idle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>',
+  };
+  const msg = (kind, html) => `<div class="msg ${kind}">${ICON[kind]}<span>${html}</span></div>`;
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const SHOE_NAME = { lowerTop: 'Lower shoe', upperTop: 'Upper shoe', lowerBottom: 'Lower shoe', upperBottom: 'Upper shoe' };
+  const shortName = (set) => (set.startsWith('lower') ? 'lower' : 'upper');
+
+  // ---------- build the reading boxes ----------
+  const corners = { FL: [0, 1], BL: [0, 0], BR: [1, 0], FR: [1, 1] };
+  const miniSvg = (set) => {
+    const x0 = 14, y0 = 16, w = 90, h = 58;
+    const pos = (c) => ({ x: x0 + 13 + corners[c][0] * (w - 26), y: y0 + 13 + corners[c][1] * (h - 26) });
+    const bores = SHEET_ORDER[set].map((c, i) => {
+      const p = pos(c);
+      return `<circle class="bore" cx="${p.x}" cy="${p.y}" r="9"/><text class="num" x="${p.x}" y="${p.y}">${i + 1}</text>`;
+    }).join('');
+    return `<svg class="mini" viewBox="0 0 118 92" role="img" aria-label="${esc(SHOE_NAME[set])} bore order">
+      <text class="side" x="59" y="10">BACK</text>
+      <rect class="plate" x="${x0}" y="${y0}" width="${w}" height="${h}" rx="3"/>
+      ${bores}
+      <text class="side" x="59" y="88">FRONT</text>
+    </svg>`;
+  };
+  const shoeBlock = (set, setupName) => {
+    const rows = SHEET_ORDER[set].map((c, i) => `
+      <span class="bn" aria-hidden="true">${i + 1}</span>
+      <span class="corner">${cap(CORNER_NAMES[c])}</span>
+      <input type="number" step="any" id="${set}-${i}-x" aria-label="${SHOE_NAME[set]}, ${setupName}, bore ${i + 1} X" data-read>
+      <input type="number" step="any" id="${set}-${i}-y" aria-label="${SHOE_NAME[set]}, ${setupName}, bore ${i + 1} Y" data-read>`).join('');
+    return `<div class="shoe">
+      <div class="shoe-head"><h3>${SHOE_NAME[set]}</h3><span class="tag">${setupName}</span></div>
+      <div class="shoe-body">
+        ${miniSvg(set)}
+        <div class="rows">
+          <span></span><span class="h">Bore</span><span class="h">X</span><span class="h">Y</span>
+          ${rows}
+        </div>
+      </div>
+      <div class="msgs" id="msg-${set}"></div>
+    </div>`;
+  };
+  for (const s of SETUPS) {
+    $(`shoes-${s.id}`).innerHTML = shoeBlock(s.lower, s.name) + shoeBlock(s.upper, s.name);
+  }
+  const readInputs = [...document.querySelectorAll('[data-read]')];
+
+  // ---------- state ----------
+  const zone = () => document.querySelector('input[name="zone"]:checked').value;
+  const boxValue = (el) => (el.validity && el.validity.badInput ? 'bad' : el.value);
+  const gather = () => {
+    const readings = {};
+    for (const set of SETS) {
+      readings[set] = [0, 1, 2, 3].map((i) => ({ x: boxValue($(`${set}-${i}-x`)), y: boxValue($(`${set}-${i}-y`)) }));
+    }
+    return readings;
+  };
+  const save = () => {
+    try {
+      const data = { tol: $('tol').value };
+      for (const el of readInputs) data[el.id] = el.value;
+      localStorage.setItem(STORE, JSON.stringify(data));
+    } catch (e) { /* private mode: nothing saved */ }
+  };
+  const load = () => {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORE) || 'null');
+      if (!data) return false;
+      $('tol').value = data.tol || fmtTol(DEFAULT_TOLERANCE);
+      for (const el of readInputs) el.value = data[el.id] || '';
+      return true;
+    } catch (e) { return false; }
+  };
+
+  // Made-up numbers: a 24 x 15 bore pattern with the back right bore .375 out.
+  // Top setup follows the sheet with bore 2 a little off; bottom setup's
+  // upper shoe was typed starting at the back left.
+  const EXAMPLE = {
+    lowerTop: [[-12.0003, -7.5001], [-11.9998, 7.5004], [12.3752, 7.4997], [12.0001, -7.5002]],
+    upperTop: [[12.0000, -7.5005], [11.9976, 7.5009], [-12.3760, 7.5010], [-12.0004, -7.4998]],
+    lowerBottom: [[12.0002, -7.5000], [11.9999, 7.5003], [-12.3750, 7.4998], [-12.0000, -7.5003]],
+    upperBottom: [[-11.9997, 7.5006], [12.3755, 7.4994], [12.0003, -7.5004], [-12.0005, -7.4999]],
+  };
+  const fill = (data) => {
+    $('tol').value = fmtTol(DEFAULT_TOLERANCE);
+    for (const set of SETS) {
+      [0, 1, 2, 3].forEach((i) => {
+        $(`${set}-${i}-x`).value = data ? data[set][i][0].toFixed(4) : '';
+        $(`${set}-${i}-y`).value = data ? data[set][i][1].toFixed(4) : '';
+      });
+    }
+  };
+
+  // ---------- results drawing ----------
+  const boreName = (s, i) => `Bore ${i + 1}`;
+  const cornerOf = (set, i) => CORNER_NAMES[SHEET_ORDER[set][i]];
+
+  const overlaySvg = (s, r, tol, z) => {
+    const W = 600, H = 330, pad = 62;
+    const pts = r.bores.map((b) => b.lower);
+    const minX = Math.min(...pts.map((p) => p.x)), maxX = Math.max(...pts.map((p) => p.x));
+    const minY = Math.min(...pts.map((p) => p.y)), maxY = Math.max(...pts.map((p) => p.y));
+    const spanX = Math.max(maxX - minX, 1e-6), spanY = Math.max(maxY - minY, 1e-6);
+    const k = Math.min((W - 2 * pad) / spanX, (H - 2 * pad) / spanY);
+    const cx = (W - spanX * k) / 2, cy = (H - spanY * k) / 2;
+    const toS = (p) => ({ x: cx + (p.x - minX) * k, y: H - (cy + (p.y - minY) * k) });
+    const R = 30;                                // tolerance circle on screen
+    const zoneR = z === 'radial' ? tol : tol / 2; // allowed offset between bore centers
+    const scale = R / zoneR;
+    const plate = `<rect class="plate" x="${cx - 40}" y="${H - cy - spanY * k - 40}" width="${spanX * k + 80}" height="${spanY * k + 80}" rx="6"/>`;
+    const targets = r.bores.map((b) => {
+      const c = toS(b.lower);
+      let dx = b.dx * scale, dy = -b.dy * scale;
+      const len = Math.hypot(dx, dy), maxLen = R * 1.75;
+      if (len > maxLen) { dx *= maxLen / len; dy *= maxLen / len; }
+      const ok = b.pass ? 'ok' : 'bad';
+      const lx = c.x + (c.x < W / 2 ? -R - 10 : R + 10);
+      const anchor = c.x < W / 2 ? 'end' : 'start';
+      const off = r.offsetBore === b.index ? `<text class="lbl a" x="${lx}" y="${c.y + 16}" font-size="10.5" text-anchor="${anchor}">offset bore</text>` : '';
+      return `<g>
+        <circle class="zone ${ok}" cx="${c.x}" cy="${c.y}" r="${R}"/>
+        <line class="cross" x1="${c.x - R}" y1="${c.y}" x2="${c.x + R}" y2="${c.y}"/>
+        <line class="cross" x1="${c.x}" y1="${c.y - R}" x2="${c.x}" y2="${c.y + R}"/>
+        <line class="vec ${ok}" x1="${c.x}" y1="${c.y}" x2="${c.x + dx}" y2="${c.y + dy}"/>
+        <circle class="hit ${ok}" cx="${c.x + dx}" cy="${c.y + dy}" r="5"/>
+        <text class="lbl" x="${lx}" y="${c.y + 2}" font-size="13" text-anchor="${anchor}" dominant-baseline="middle">${b.index + 1}</text>
+        ${off}
+      </g>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.name)}: where each upper bore sits against its lower bore, magnified">
+      ${plate}
+      <text class="lbl m" x="${W / 2}" y="16" font-size="10" text-anchor="middle" letter-spacing="1">BACK</text>
+      <text class="lbl m" x="${W / 2}" y="${H - 8}" font-size="10" text-anchor="middle" letter-spacing="1">FRONT</text>
+      ${targets}
+    </svg>`;
+  };
+
+  const setupCard = (s, r, tol, z) => {
+    if (!r.ready) {
+      const lb = r.lower ? r.lower : null;
+      let why = 'Enter all four bores on both shoes to check this setup.';
+      if (lb && (r.lower.bad.length || r.upper.bad.length)) why = 'Fix the boxes marked in red.';
+      else if (lb && !r.empty) why = `Waiting for ${r.lower.blanks + r.upper.blanks} more number${r.lower.blanks + r.upper.blanks === 1 ? '' : 's'}.`;
+      return `<article class="setup-card"><div class="card-head"><h3>${s.name}</h3><span class="badge">WAITING</span></div><p class="waiting">${why}</p></article>`;
+    }
+    const m = r.match;
+    const notes = [];
+    if (m.noFit) {
+      notes.push(msg('err', `These readings don't line up any way round (one bore is still ${fmtIn(m.worstFit)} off after the best fit). Look for a missing minus sign or a typo, and check that X0 Y0 was the center of each shoe.`));
+    }
+    if (r.repeatsLower.length || r.repeatsUpper.length) {
+      const list = [...r.repeatsLower.map(([a, b]) => `lower ${a + 1} and ${b + 1}`), ...r.repeatsUpper.map(([a, b]) => `upper ${a + 1} and ${b + 1}`)];
+      notes.push(msg('warn', `Bores ${list.join(', ')} read almost the same spot. One was probably typed twice.`));
+    }
+    if (m.usedTypedOrder && !m.noFit) {
+      notes.push(msg('warn', 'No offset bore stands out, so the bores are paired in the order typed. Make sure both shoes follow the sheet.'));
+    } else if (!m.asSheet && !m.noFit) {
+      const parts = [];
+      if (m.reordered) {
+        const moved = r.bores.filter((b) => b.upperIndex !== b.index).map((b) => `typed ${b.upperIndex + 1} is bore ${b.index + 1}`);
+        parts.push(`The upper shoe's bores weren't typed in the sheet's order, so they were paired by the offset bore: ${moved.join(', ')}.`);
+      }
+      if (m.vsSheet) parts.push(`The upper shoe looks ${m.vsSheet.text} from the way the sheet shows it.`);
+      parts.push('The results below already account for it.');
+      notes.push(msg('note', parts.join(' ')));
+    }
+    const rows = r.bores.map((b) => {
+      const ok = b.pass ? 'ok' : 'bad';
+      return `<tr>
+        <td>${boreName(s, b.index)}<span class="sub">${cap(cornerOf(s.lower, b.index))} on lower</span></td>
+        <td>${fmtSigned(b.dx)}</td>
+        <td>${fmtSigned(b.dy)}</td>
+        <td class="${z === 'radial' ? 'key-col' : ''}">${fmtIn(b.offset)}</td>
+        <td class="${z === 'diametral' ? 'key-col' : ''}">${fmtIn(b.truePosition)}</td>
+        <td class="st ${ok}">${b.pass ? 'PASS' : 'FAIL'}</td>
+      </tr>`;
+    }).join('');
+    return `<article class="setup-card">
+      <div class="card-head"><h3>${s.name}</h3><span class="badge ${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS' : `FAIL ${r.failed} OF 4`}</span></div>
+      ${notes.length ? `<div class="msgs">${notes.join('')}</div>` : ''}
+      <figure class="overlay">
+        ${overlaySvg(s, r, tol, z)}
+        <figcaption>
+          <span class="key"><i></i>Tolerance zone</span>
+          <span class="key"><i class="dot"></i>Upper bore center, magnified</span>
+          <span>Shown as the lower shoe sits in this setup</span>
+        </figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table class="res">
+          <thead><tr><th>Bore</th><th>&Delta;X</th><th>&Delta;Y</th><th class="${z === 'radial' ? 'key-col' : ''}">Offset</th><th class="${z === 'diametral' ? 'key-col' : ''}">&#8960; True pos.</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </article>`;
+  };
+
+  // ---------- render ----------
+  let lastReport = null;
+  const render = () => {
+    const tolEl = $('tol');
+    const tolVal = parseReading(tolEl.value);
+    const tolOk = Number.isFinite(tolVal) && tolVal > 0 && tolVal < 1;
+    tolEl.setAttribute('aria-invalid', tolEl.value !== '' && !tolOk ? 'true' : 'false');
+    $('tolHint').innerHTML = tolOk ? `<strong>${(tolVal * 25.4).toFixed(3)} mm</strong>` : 'Type the tolerance, like .003937';
+    const z = zone();
+    $('zoneHint').innerHTML = z === 'diametral'
+      ? 'Standard true position: the diameter of the zone a bore center sits in, <strong>2 &times; the offset</strong> between the upper and lower bore.'
+      : 'The straight-line <strong>offset</strong> between the upper and lower bore centers, not doubled.';
+
+    const readings = gather();
+    for (const el of readInputs) el.setAttribute('aria-invalid', el.validity && el.validity.badInput ? 'true' : 'false');
+    const report = inspect(readings, tolOk ? tolVal : NaN, z);
+    lastReport = report;
+
+    // Per-set notes under the boxes, and the dots on the setup tabs
+    for (const s of SETUPS) {
+      let filled = 0;
+      for (const set of [s.lower, s.upper]) {
+        const rs = readSet(readings[set]);
+        filled += 8 - rs.blanks;
+        $(`msg-${set}`).innerHTML = rs.bad.length ? msg('err', 'Not a number in the box marked red.') : '';
+      }
+      const dot = $(`dot-${s.id}`);
+      dot.className = `dot ${filled === 16 ? 'full' : filled ? 'part' : ''}`;
+    }
+
+    // Verdict
+    const v = $('verdict');
+    if (!report.tolOk) {
+      v.className = 'verdict idle';
+      v.innerHTML = `${ICON.idle}<div><div class="big">Set the tolerance</div><div class="sub">Type it in inches above.</div></div>`;
+    } else if (!report.checked) {
+      v.className = 'verdict idle';
+      v.innerHTML = `${ICON.idle}<div><div class="big">Enter bore readings</div><div class="sub">Both shoes, four bores each, for the top setup, the bottom setup or both.</div></div>`;
+    } else if (report.pass) {
+      v.className = 'verdict pass';
+      v.innerHTML = `${ICON.pass}<div><div class="big">All ${report.checked} bores line up</div><div class="sub">Every upper bore is within ${fmtTol(report.tolerance)} of its lower bore${report.checked < 8 ? '. The other setup is still to check.' : '.'}</div></div>`;
+    } else {
+      v.className = 'verdict fail';
+      v.innerHTML = `${ICON.fail}<div><div class="big">${report.failed} of ${report.checked} bores out of tolerance</div><div class="sub">See the bores marked FAIL below.</div></div>`;
+    }
+
+    // Stats
+    const done = report.setups.filter((s) => s.result.ready);
+    let worst = null;
+    for (const s of done) {
+      const w = s.result.worst;
+      if (!worst || w.measured > worst.b.measured) worst = { s, b: w };
+    }
+    const zoneWord = z === 'diametral' ? '&#8960; true position' : 'offset';
+    $('stats').innerHTML = report.tolOk ? `
+      <div class="stat"><div class="k">Tolerance</div><div class="v">${fmtTol(report.tolerance)}</div><div class="s">${zoneWord}</div></div>
+      <div class="stat ${report.checked ? (report.failed ? 'bad' : 'good') : ''}"><div class="k">Bores checked</div><div class="v">${report.checked} of 8</div><div class="s">${report.failed} out of tolerance</div></div>
+      ${worst ? `<div class="stat ${worst.b.pass ? '' : 'bad'}"><div class="k">Worst bore</div><div class="v">${fmtIn(worst.b.measured)}</div><div class="s">${worst.s.name}, bore ${worst.b.index + 1}</div></div>` : ''}
+    ` : '';
+
+    $('setupResults').innerHTML = report.tolOk ? report.setups.map((s) => setupCard(s, s.result, report.tolerance, z)).join('') : '';
+    $('explain').innerHTML = report.checked ? `
+      <p>&Delta;X and &Delta;Y are where the upper bore sits against its lower bore once the upper shoe is flipped over onto the lower one. Offset is the straight-line distance between the two centers. True position is twice that, the way GD&amp;T writes it.</p>
+      <p>Bores are numbered the way the sheet numbers them for the lower shoe in that setup.</p>` : '';
+    $('copyBtn').disabled = !report.checked;
+    save();
+  };
+
+  // ---------- events ----------
+  $('form').addEventListener('input', render);
+  $('form').addEventListener('change', (e) => {
+    if (e.target.name === 'setup') {
+      const id = e.target.value;
+      $('shoes-top').hidden = id !== 'top';
+      $('shoes-bottom').hidden = id !== 'bottom';
+    }
+    render();
+  });
+  $('form').addEventListener('submit', (e) => e.preventDefault());
+  // Enter jumps to the next box; a mouse wheel never changes a reading.
+  for (const el of readInputs) {
+    el.addEventListener('wheel', () => el.blur(), { passive: true });
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const visible = readInputs.filter((x) => x.offsetParent !== null);
+      const next = visible[visible.indexOf(el) + 1];
+      if (next) next.focus();
+      else el.blur();
+    });
+  }
+  $('tol').addEventListener('wheel', () => $('tol').blur(), { passive: true });
+  $('example').addEventListener('click', () => { fill(EXAMPLE); render(); });
+  // Two taps to clear, so a stray tap never wipes 32 readings.
+  let clearArmed = null;
+  $('clear').addEventListener('click', () => {
+    const btn = $('clear');
+    if (readInputs.some((el) => el.value !== '') && !clearArmed) {
+      btn.textContent = 'Tap again to clear';
+      clearArmed = setTimeout(() => { btn.textContent = 'Clear all'; clearArmed = null; }, 3000);
+      return;
+    }
+    clearTimeout(clearArmed);
+    clearArmed = null;
+    btn.textContent = 'Clear all';
+    fill(null);
+    render();
+  });
+
+  let toastTimer;
+  const toast = (text) => {
+    $('toast').textContent = text;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $('toast').textContent = ''; }, 2500);
+  };
+  $('copyBtn').addEventListener('click', () => {
+    if (!lastReport || !lastReport.checked) return;
+    const when = new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+    const text = summaryText(lastReport, when);
+    try {
+      navigator.clipboard.writeText(text).then(() => toast('Copied!'), () => toast('Copy blocked by the browser'));
+    } catch (e) {
+      toast('Copy blocked by the browser');
+    }
+  });
+
+  // Feedback dialog
+  const FEEDBACK_EMAIL = 'jrsimot@gmail.com';
+  const fb = $('fbDialog');
+  const openFb = () => { if (typeof fb.showModal === 'function') fb.showModal(); else fb.setAttribute('open', ''); };
+  const closeFb = () => { if (typeof fb.close === 'function') fb.close(); else fb.removeAttribute('open'); };
+  $('fbBtn').addEventListener('click', openFb);
+  $('fbClose').addEventListener('click', closeFb);
+  fb.addEventListener('click', (e) => { if (e.target === fb) closeFb(); });
+  $('fbMail').addEventListener('click', closeFb);
+  $('fbGmail').addEventListener('click', closeFb);
+  let copyTimer;
+  $('fbCopy').addEventListener('click', () => {
+    const btn = $('fbCopy');
+    const show = (text) => {
+      btn.textContent = text;
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => { btn.textContent = 'Copy Email to Clipboard'; }, 2500);
+    };
+    try {
+      navigator.clipboard.writeText(FEEDBACK_EMAIL).then(() => show('Copied!'), () => show(FEEDBACK_EMAIL));
+    } catch (e) {
+      show(FEEDBACK_EMAIL);
+    }
+  });
+
+  if (!load()) fill(null);
+  render();
+})();
+</script>
+
+</body>
+</html>

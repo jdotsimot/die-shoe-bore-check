@@ -1,0 +1,9 @@
+{
+  "name": "die-shoe-bore-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/bore.test.js",
+    "build": "node web/build.mjs"
+  }
+}
